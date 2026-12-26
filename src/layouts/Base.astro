@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { wordmark } from '../config/logo';
+import { links, SITE_URL } from '../config/site';
+import { copy, languageNames, localePath, publicPath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const absolute = (path: string) => new URL(path, SITE_URL).href;
+const canonical = absolute(localePath[locale]);
+const image = absolute(publicPath('og-image.jpg'));
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Corniche',
+  url: absolute(localePath.id),
+  logo: absolute(publicPath('logo.png')),
+  description: t.seo.description,
+  sameAs: [links.instagram, links.tiktok],
+};
+---
+
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ locale, english: localePath.en }}>
+      document.documentElement.classList.add('js');
+      // Indonesian is the default. Only an earlier, explicit choice of English changes it.
+      try {
+        if (locale === 'id' && localStorage.getItem('corniche-lang') === 'en') {
+          location.replace(english + location.search + location.hash);
+        }
+      } catch {}
+    </script>
+    <title>{t.seo.title}</title>
+    <meta name="description" content={t.seo.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={languageNames.id.tag} href={absolute(localePath.id)} />
+    <link rel="alternate" hreflang={languageNames.en.tag} href={absolute(localePath.en)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(localePath.id)} />
+    <link rel="sitemap" href={publicPath('sitemap-index.xml')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Corniche" />
+    <meta property="og:title" content={t.seo.title} />
+    <meta property="og:description" content={t.seo.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={t.seo.ogLocale} />
+    <meta property="og:locale:alternate" content={copy[locale === 'id' ? 'en' : 'id'].seo.ogLocale} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.seo.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#fffdfc" />
+    <link rel="icon" href={publicPath('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={publicPath('favicon-48.png')} type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href={publicPath('apple-touch-icon.png')} />
+
+    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-sans" preload />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <path id="logo" fill-rule="evenodd" d={wordmark.path}></path>
+    </svg>
+    <a class="skip" href="#konten">{t.a11y.skip}</a>
+    <slot />
+
+    <script is:inline>
+      // Restore the reading position straight after a language switch, before the first paint.
+      try {
+        const saved = JSON.parse(sessionStorage.getItem('corniche-position'));
+        sessionStorage.removeItem('corniche-position');
+        if (saved) {
+          history.scrollRestoration = 'manual';
+          const section = document.getElementById(saved.id);
+          const box = section.getBoundingClientRect();
+          scrollTo({ top: scrollY + box.top + box.height * saved.progress - saved.line, behavior: 'instant' });
+          document.querySelectorAll('[data-reveal]').forEach((element) => {
+            if (element.getBoundingClientRect().top < innerHeight) element.removeAttribute('data-reveal');
+          });
+          if (saved.gallery) document.querySelector('[data-gallery]').scrollLeft = saved.gallery;
+          document
+            .querySelector(`[data-place="${saved.place}"][aria-current]`)
+            .focus({ preventScroll: true, focusVisible: saved.keyboard });
+        }
+      } catch {}
+    </script>
+    <script>
+      // Language switch: remember the choice and where the visitor was reading.
+      const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang]').forEach((link) =>
+        link.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          if (link.hasAttribute('aria-current')) {
+            event.preventDefault();
+          }
+          try {
+            localStorage.setItem('corniche-lang', link.dataset.lang!);
+            if (link.hasAttribute('aria-current')) return;
+            const line = innerHeight / 3;
+            const current =
+              sections.findLast((section) => section.getBoundingClientRect().top <= line) ??
+              sections[0]!;
+            const box = current.getBoundingClientRect();
+            const atTop = scrollY < 4;
+            sessionStorage.setItem(
+              'corniche-position',
+              JSON.stringify({
+                id: current.id,
+                line: atTop ? 9999 : line,
+                progress: atTop ? 0 : (line - box.top) / box.height,
+                gallery: document.querySelector('[data-gallery]')?.scrollLeft ?? 0,
+                place: link.dataset.place,
+                keyboard: event.detail === 0,
+              }),
+            );
+          } catch {
+            // Storage can be blocked. The link still works as a normal link.
+          }
+        }),
+      );
+
+      // Gentle image reveals.
+      const observer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }),
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: var(--gutter);
+    top: -10rem;
+    z-index: 20;
+    padding: 0.75rem 1.25rem;
+    background: var(--burgundy);
+    color: var(--white);
+  }
+
+  .skip:focus {
+    top: 0.75rem;
+  }
+</style>

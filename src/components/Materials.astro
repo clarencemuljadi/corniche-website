@@ -1,0 +1,73 @@
+---
+import Photo from './Photo.astro';
+import plaid from '../assets/details/plaid.jpg';
+import skirt from '../assets/details/skirt.jpg';
+import stripes from '../assets/details/stripes.jpg';
+import sweatshirt from '../assets/details/sweatshirt.jpg';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const details = [stripes, plaid, sweatshirt, skirt];
+---
+
+<section class="section wrap" aria-labelledby="materials-title">
+  <h2 id="materials-title">{t.materials.title}</h2>
+  <ul>
+    {
+      t.materials.items.map((item, index) => (
+        <li>
+          <div class="frame" data-reveal>
+            <Photo
+              src={details[index]!}
+              alt={t.details[index]!}
+              sizes="(min-width: 1000px) 23vw, (min-width: 640px) 45vw, 46vw"
+            />
+          </div>
+          <h3>{item}</h3>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 0.75rem;
+  }
+
+  .frame {
+    aspect-ratio: 1;
+  }
+
+  h3 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  }
+
+  /* Four swatches side by side, like a fabric card. */
+  @media (min-width: 1000px) {
+    ul {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .frame {
+      aspect-ratio: 4 / 5;
+    }
+
+    h3 {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

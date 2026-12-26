@@ -1,0 +1,125 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import Photo from './Photo.astro';
+import SocialIcon from './SocialIcon.astro';
+import { photo, social } from '../config/gallery';
+import { HANDLE, links } from '../config/site';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const accounts = [
+  { icon: 'instagram', href: links.instagram, label: t.social.instagram },
+  { icon: 'tiktok', href: links.tiktok, label: t.social.tiktok },
+] as const;
+---
+
+<section class="social" id="ikuti" data-section aria-labelledby="social-title">
+  <div class="text wrap">
+    <h2 id="social-title">{t.social.title}</h2>
+    <ul>
+      {
+        accounts.map(({ icon, href, label }) => (
+          <li>
+            <ExternalLink class="account" href={href} note={t.a11y.newTab}>
+              <SocialIcon name={icon} />
+              <span>
+                <strong>{label}</strong>
+                <span>{HANDLE}</span>
+              </span>
+            </ExternalLink>
+          </li>
+        ))
+      }
+    </ul>
+    <ExternalLink class="link" href={links.shopee} note={t.a11y.newTab}>{t.nav.shop}</ExternalLink>
+  </div>
+  <ul class="photos">
+    {
+      social.map((name) => (
+        <li class="frame frame--zoom" data-reveal>
+          <Photo src={photo(name)} alt={t.photos[name]} sizes="(min-width: 1000px) 24vw, 50vw" />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .social {
+    display: grid;
+    gap: 2rem;
+    border-top: 1px solid var(--line);
+    padding-top: var(--section);
+  }
+
+  .text {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  h2 {
+    font-size: clamp(2.375rem, 1.7rem + 1.6vw, 3.25rem);
+  }
+
+  .text ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .text :global(.account) {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  .text :global(.account > svg) {
+    color: var(--burgundy);
+  }
+
+  .text :global(.account:hover strong) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .text :global(.account strong) {
+    display: block;
+    font-weight: 600;
+  }
+
+  .text > :global(.link) {
+    color: var(--burgundy);
+    font-weight: 600;
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .photos li {
+    aspect-ratio: 3 / 4;
+  }
+
+  @media (min-width: 1000px) {
+    .social {
+      grid-template-columns: 4fr 8fr;
+      gap: 0;
+      padding-top: 0;
+    }
+
+    .photos {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

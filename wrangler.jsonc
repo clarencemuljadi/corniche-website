@@ -1,0 +1,8 @@
+{
+  // Cloudflare hosting: serves the finished site from dist/ as static files.
+  "name": "corniche-website",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./dist"
+  }
+}

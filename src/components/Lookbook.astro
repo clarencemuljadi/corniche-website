@@ -1,0 +1,187 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import Photo from './Photo.astro';
+import { lookbook, photo } from '../config/gallery';
+import { links } from '../config/site';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section class="section lookbook" id="lookbook" data-section aria-labelledby="lookbook-title">
+  <div class="top wrap">
+    <h2 id="lookbook-title">{t.lookbook.title}</h2>
+    <div class="controls" data-gallery-controls hidden>
+      <button type="button" aria-label={t.a11y.previous} data-step="-1">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M22 12H3M10 5l-7 7 7 7"></path>
+        </svg>
+      </button>
+      <button type="button" aria-label={t.a11y.next} data-step="1">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 12h19M14 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="gallery" role="region" aria-label={t.a11y.gallery} tabindex="0" data-gallery>
+    <ul>
+      {
+        lookbook.map(({ photo: name, shape }) => (
+          <li class:list={['frame', shape]}>
+            <Photo
+              src={photo(name)}
+              alt={t.photos[name]}
+              sizes="(min-width: 1000px) 44rem, 84vw"
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p class="wrap">
+    <ExternalLink class="link" href={links.shopee} note={t.a11y.newTab}>{t.lookbook.cta}</ExternalLink>
+  </p>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]')!;
+  const controls = document.querySelector<HTMLElement>('[data-gallery-controls]')!;
+  const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+  const slides = [...gallery.querySelectorAll<HTMLElement>('li')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const maxScroll = () => gallery.scrollWidth - gallery.clientWidth;
+  const inset = () => parseFloat(getComputedStyle(gallery).scrollPaddingLeft) || 0;
+
+  /** Scroll position at which each slide sits at the left edge. */
+  const stops = () => slides.map((slide) => Math.min(slide.offsetLeft - inset(), maxScroll()));
+
+  function update() {
+    const position = gallery.scrollLeft;
+    buttons[0]!.setAttribute('aria-disabled', String(position <= 2));
+    buttons[1]!.setAttribute('aria-disabled', String(position >= maxScroll() - 2));
+  }
+
+  function step(direction: number) {
+    const position = gallery.scrollLeft;
+    const target =
+      direction > 0
+        ? stops().find((stop) => stop > position + 8)
+        : stops().findLast((stop) => stop < position - 8);
+    if (target !== undefined) {
+      gallery.scrollTo({ left: target, behavior: reduced.matches ? 'auto' : 'smooth' });
+    }
+  }
+
+  controls.hidden = false;
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => step(Number(button.dataset.step))),
+  );
+  gallery.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    step(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  gallery.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>
+
+<style>
+  .lookbook {
+    background: var(--blush);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid var(--burgundy);
+    color: var(--burgundy);
+    transition:
+      background-color 0.3s var(--ease),
+      color 0.3s var(--ease),
+      opacity 0.3s var(--ease);
+  }
+
+  .controls button:hover {
+    background: var(--burgundy);
+    color: var(--white);
+  }
+
+  .controls button[aria-disabled='true'] {
+    background: none;
+    color: var(--burgundy);
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .gallery {
+    position: relative;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .gallery ul {
+    --height: min(112vw, 72svh, 44rem);
+    display: flex;
+    gap: 0.5rem;
+    width: max-content;
+    padding-inline: var(--gutter);
+  }
+
+  .gallery li {
+    height: var(--height);
+    aspect-ratio: 3 / 4;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 640px) {
+    .gallery .square {
+      aspect-ratio: 1;
+    }
+  }
+
+  .gallery + p {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+    color: var(--burgundy);
+    font-weight: 600;
+  }
+</style>

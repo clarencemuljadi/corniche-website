@@ -1,0 +1,65 @@
+---
+import Photo from './Photo.astro';
+import { photo } from '../config/gallery';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section class="story" id="tentang" data-section aria-labelledby="story-title">
+  <div class="frame main" data-reveal>
+    <Photo
+      src={photo('sweatshirt-closeup')}
+      alt={t.photos['sweatshirt-closeup']}
+      sizes="(min-width: 1000px) 50vw, 100vw"
+    />
+  </div>
+  <div class="text">
+    <h2 id="story-title">{t.story.title}</h2>
+    <p>{t.story.text}</p>
+  </div>
+</section>
+
+<style>
+  .story {
+    display: grid;
+    background: var(--beige);
+  }
+
+  .main {
+    aspect-ratio: 1;
+  }
+
+  .text {
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
+    padding: clamp(2.5rem, 6vw, 5rem) var(--gutter);
+  }
+
+  .text p {
+    max-width: 30rem;
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 1000px) {
+    .story {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .main {
+      aspect-ratio: auto;
+      min-height: min(42vw, 48rem);
+    }
+
+    .text {
+      padding-left: clamp(3rem, 6vw, 7rem);
+    }
+  }
+</style>

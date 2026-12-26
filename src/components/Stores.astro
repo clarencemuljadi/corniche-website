@@ -1,0 +1,128 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import { links } from '../config/site';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const retailers = [
+  { href: links.matahari, label: t.stores.matahari },
+  { href: links.yogya, label: t.stores.yogya },
+];
+---
+
+<section class="section wrap" id="lokasi" data-section aria-labelledby="stores-title">
+  <h2 id="stores-title">{t.stores.title}</h2>
+  <div class="options">
+    <div class="online on-dark">
+      <h3>{t.stores.onlineTitle}</h3>
+      <p>{t.stores.onlineText}</p>
+      <ExternalLink class="button button--light" href={links.shopee} note={t.a11y.newTab}>{t.nav.shop}</ExternalLink>
+    </div>
+    <div class="offline">
+      <h3>{t.stores.offlineTitle}</h3>
+      <p>{t.stores.offlineText}</p>
+      <ul>
+        {
+          retailers.map(({ href, label }) => (
+            <li>
+              <ExternalLink class="store" href={href} note={t.a11y.newTab}>
+                {label}
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M5 15L15 5M7 5h8v8" />
+                </svg>
+              </ExternalLink>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 {
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .options {
+    display: grid;
+  }
+
+  .online,
+  .offline {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.75rem, 3.5vw, 3.5rem);
+  }
+
+  .online {
+    background: var(--burgundy);
+    color: var(--white);
+  }
+
+  .offline {
+    background: var(--beige);
+  }
+
+  h3 {
+    font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+    margin-bottom: 0.75rem;
+  }
+
+  p {
+    max-width: 27rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .online :global(.button) {
+    margin-top: auto;
+    align-self: start;
+  }
+
+  .offline ul {
+    margin-top: auto;
+  }
+
+  .offline li {
+    border-top: 1px solid #cdbdb7;
+  }
+
+  .offline li:last-child {
+    border-bottom: 1px solid #cdbdb7;
+  }
+
+  .offline :global(.store) {
+    display: flex;
+    align-items: center;
+    min-height: 3.75rem;
+    color: var(--burgundy);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .offline :global(.store svg) {
+    margin-left: auto;
+    transition: translate 0.3s var(--ease);
+  }
+
+  .offline :global(.store:hover) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .offline :global(.store:hover svg) {
+    translate: 3px -3px;
+  }
+
+  @media (min-width: 1000px) {
+    .options {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { flower } from '../config/logo';
+/** Round brand mark for the hero. Decorative, so screen readers skip it. */
+---
+
+<svg viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+  <defs>
+    <path id="seal-top" d="M 26 100 A 74 74 0 0 1 174 100"></path>
+    <path id="seal-bottom" d="M 9 100 A 91 91 0 0 0 191 100"></path>
+  </defs>
+  <text><textPath href="#seal-top" startOffset="50%">CORNICHE</textPath></text>
+  <text><textPath href="#seal-bottom" startOffset="50%">INDONESIA</textPath></text>
+  <circle cx="16" cy="100" r="4.5"></circle>
+  <circle cx="184" cy="100" r="4.5"></circle>
+  <svg x="64" y="64" width="72" height="72" viewBox={flower.viewBox}>
+    <path fill-rule="evenodd" d={flower.path}></path>
+  </svg>
+</svg>
+
+<style>
+  text {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-anchor: middle;
+  }
+</style>

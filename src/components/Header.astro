@@ -1,0 +1,225 @@
+---
+import ExternalLink from './ExternalLink.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import Logo from './Logo.astro';
+import { links } from '../config/site';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+const items = [
+  { href: '#beranda', label: t.nav.home },
+  { href: '#koleksi', label: t.nav.collections },
+  { href: '#tentang', label: t.nav.story },
+  { href: '#lokasi', label: t.nav.stores },
+];
+---
+
+<header class="header wrap">
+  <a class="logo" href="#beranda" aria-label={t.a11y.home}><Logo /></a>
+
+  <nav class="nav" aria-label={t.a11y.mainNav}>
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <ExternalLink class="shop" href={links.shopee} note={t.a11y.newTab}>{t.nav.shop}</ExternalLink>
+  <LanguageSwitch locale={locale} place="header" />
+
+  <button class="toggle" type="button" aria-haspopup="dialog" aria-label={t.a11y.openMenu} data-menu-open>
+    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M2 8h20M2 16h20"></path>
+    </svg>
+  </button>
+</header>
+
+<dialog class="menu" aria-label={t.a11y.mainNav} data-menu>
+  <div class="menu-top wrap">
+    <span class="logo"><Logo /></span>
+    <LanguageSwitch locale={locale} place="header" />
+    <button class="toggle" type="button" aria-label={t.a11y.closeMenu} data-menu-close>
+      <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M4 4l16 16M20 4L4 20"></path>
+      </svg>
+    </button>
+  </div>
+  <nav class="wrap" aria-label={t.a11y.mainNav}>
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a href={item.href} data-menu-link>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <ExternalLink class="button" href={links.shopee} note={t.a11y.newTab}>{t.nav.shop}</ExternalLink>
+  </nav>
+  <div class="stripe"></div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+
+  document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+  menu.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+  menu
+    .querySelectorAll('[data-menu-link]')
+    .forEach((link) => link.addEventListener('click', () => menu.close()));
+
+  // The menu only exists on small screens, so close it if the window grows.
+  matchMedia('(min-width: 1000px)').addEventListener('change', (event) => {
+    if (event.matches) menu.close();
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--header);
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    margin-right: auto;
+    padding-block: 0.625rem;
+    color: var(--burgundy);
+  }
+
+  .logo :global(svg) {
+    width: 7.75rem;
+    height: auto;
+  }
+
+  .nav,
+  .header > :global(.shop) {
+    display: none;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.625rem;
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--pink);
+    color: var(--ink);
+  }
+
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: var(--header);
+    flex: none;
+  }
+
+  .menu nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-block: 2rem;
+  }
+
+  .menu li a {
+    display: block;
+    padding-block: 0.625rem;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(2rem, 10vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .menu :global(.switch a:not([aria-current])) {
+    color: var(--ink);
+  }
+
+  .menu .stripe {
+    flex: none;
+  }
+
+  @media (min-width: 1000px) {
+    .header {
+      gap: 2rem;
+    }
+
+    .logo :global(svg) {
+      width: 8.75rem;
+    }
+
+    .toggle {
+      display: none;
+    }
+
+    .nav {
+      display: block;
+    }
+
+    .nav ul {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav a,
+    .header > :global(.shop) {
+      display: block;
+      padding-block: 0.625rem;
+      font-size: 1rem;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.45em;
+      text-decoration-color: transparent;
+      transition:
+        color 0.3s var(--ease),
+        text-decoration-color 0.3s var(--ease);
+    }
+
+    .nav a:hover {
+      color: var(--burgundy);
+      text-decoration-color: currentColor;
+    }
+
+    .header > :global(.shop) {
+      color: var(--burgundy);
+      font-weight: 600;
+      text-decoration-color: currentColor;
+    }
+  }
+</style>

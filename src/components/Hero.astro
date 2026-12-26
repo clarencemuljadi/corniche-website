@@ -1,0 +1,176 @@
+---
+import { Image } from 'astro:assets';
+import ExternalLink from './ExternalLink.astro';
+import Photo from './Photo.astro';
+import Seal from './Seal.astro';
+import shopeeLogo from '../assets/brand/shopee.png';
+import { photo } from '../config/gallery';
+import { links } from '../config/site';
+import { copy, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section class="hero" id="beranda" data-section aria-labelledby="hero-title">
+  <div class="frame photo">
+    <Photo
+      src={photo('striped-dress-closeup')}
+      alt={t.photos['striped-dress-closeup']}
+      sizes="(min-width: 1000px) 58vw, 100vw"
+      priority
+    />
+  </div>
+  <div class="copy">
+    <h1 id="hero-title">
+      <span>{t.hero.titleLines[0]} </span>
+      <em>{t.hero.titleLines[1]}</em>
+    </h1>
+    <p>{t.hero.text}</p>
+    <div class="actions">
+      <a class="button" href="#koleksi">{t.hero.explore}</a>
+      <ExternalLink class="button button--line shopee" href={links.shopee} note={t.a11y.newTab}>
+        <Image src={shopeeLogo} alt="" height={26} densities={[1, 2, 3]} loading="eager" />
+        {t.nav.shop}
+      </ExternalLink>
+    </div>
+  </div>
+  <div class="seal"><Seal /></div>
+</section>
+<div class="stripe"></div>
+
+<style>
+  .hero {
+    display: grid;
+    background: linear-gradient(to bottom, var(--studio) 30%, var(--hero-pink) 62%);
+  }
+
+  .photo {
+    height: min(100vw, 52svh);
+    background: none;
+    /* Fades the photo into the background, so there is no edge between them. */
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+
+  .photo :global(img) {
+    object-position: 50% 12%;
+  }
+
+  .copy {
+    padding: 1.25rem var(--gutter) 2.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 10.9vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+
+  h1 > * {
+    display: block;
+  }
+
+  h1 em {
+    color: var(--burgundy);
+  }
+
+  .copy p {
+    max-width: 24em;
+    margin-top: 1rem;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+    line-height: 1.45;
+  }
+
+  .seal {
+    display: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .actions > :global(*) {
+    flex: 1 1 13rem;
+  }
+
+  .actions :global(.shopee) {
+    gap: 0.75rem;
+  }
+
+  .actions :global(.shopee img) {
+    width: auto;
+    height: 1.625rem;
+  }
+
+  /* Stays light on hover, so the orange logo remains clear. */
+  .actions :global(.shopee:hover) {
+    background: var(--white);
+    color: var(--burgundy);
+  }
+
+  @media (min-width: 640px) {
+    .actions > :global(*) {
+      flex: none;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .hero {
+      grid-template: 100% / 42fr 58fr;
+      height: clamp(34rem, calc(100svh - var(--header) - 0.75rem), 62vw);
+      background: linear-gradient(to right, var(--hero-pink) 25%, var(--studio) 62%);
+    }
+
+    .photo {
+      grid-area: 1 / 2;
+      height: auto;
+      min-height: 0;
+      mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.15) 6%, rgb(0 0 0 / 0.85) 20%, #000 27%);
+    }
+
+    /* Keeps the whole head in view on very wide, short windows. */
+    .photo :global(img) {
+      object-position: 50% 0;
+    }
+
+    /* The headline runs over the empty studio wall in the photo. */
+    .copy {
+      grid-area: 1 / 1 / 2 / 3;
+      z-index: 1;
+      align-self: center;
+      justify-self: start;
+      padding: 0 0 0 var(--gutter);
+    }
+
+    h1 {
+      font-size: clamp(4rem, 7.1vw, 9rem);
+    }
+
+    .copy p {
+      margin-top: clamp(1.25rem, 2vw, 2rem);
+    }
+
+    .actions {
+      margin-top: clamp(1.75rem, 2.6vw, 2.75rem);
+    }
+
+    .seal {
+      display: block;
+      grid-area: 1 / 2;
+      z-index: 1;
+      align-self: end;
+      justify-self: end;
+      width: clamp(6rem, 9.6vw, 11rem);
+      margin: 0 2.5vw 2.5vw 0;
+      color: var(--burgundy);
+    }
+  }
+</style>

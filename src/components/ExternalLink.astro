@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** Screen reader note that the link opens a new tab. */
+  note: string;
+}
+
+const { href, note, ...rest } = Astro.props;
+---
+
+<a href={href} target="_blank" rel="noopener" {...rest}><slot /><span class="sr-only">&nbsp;{note}</span></a>

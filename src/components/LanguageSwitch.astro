@@ -1,0 +1,63 @@
+---
+import { copy, languageNames, localePath, locales, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Distinguishes the header and footer switches so focus can return to the same one. */
+  place: 'header' | 'footer';
+}
+
+const { locale, place } = Astro.props;
+---
+
+<div class="switch" role="group" aria-label={copy[locale].a11y.language}>
+  {
+    locales.map((code) => (
+      <a
+        href={localePath[code]}
+        hreflang={languageNames[code].tag}
+        lang={languageNames[code].tag}
+        aria-current={code === locale ? 'true' : undefined}
+        data-lang={code}
+        data-place={place}
+      >
+        {code.toUpperCase()}
+        <span class="sr-only">{languageNames[code].name}</span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .switch {
+    display: flex;
+    font-size: var(--text-s);
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 2.5rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+    border-block: 2px solid transparent;
+    transition: color 0.3s var(--ease);
+  }
+
+  a:hover {
+    color: var(--burgundy);
+  }
+
+  a[aria-current] {
+    color: var(--burgundy);
+    font-weight: 700;
+    border-bottom-color: currentColor;
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current] {
+      border-bottom-color: LinkText;
+    }
+  }
+</style>
